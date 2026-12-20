@@ -1,0 +1,24 @@
+# [Topic 12: Production Deploy] Runs the whole project against the prod target.
+# Triggered by hand or by a push to main. Add the 3 secrets in GitHub: NEON_HOST, NEON_USER, NEON_PASSWORD.
+name: dbt prod deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NEON_HOST: ${{ secrets.NEON_HOST }}
+      NEON_USER: ${{ secrets.NEON_USER }}
+      NEON_PASSWORD: ${{ secrets.NEON_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install dbt-postgres
+      - run: dbt deps --profiles-dir .
+      - run: dbt build --target prod --profiles-dir .   # seed + run + test in DAG order
+      - run: dbt docs generate --target prod --profiles-dir .
