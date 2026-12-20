@@ -1,0 +1,34 @@
+# [Topic 1: Intro] Every dbt project starts with this file.
+# It names the project, points to the folders, and sets defaults for all models.
+name: dbt_hatekolome_demo
+version: "1.0.0"
+config-version: 2
+profile: dbt_hatekolome_demo # must match the profile name in profiles.yml
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+
+clean-targets: ["target", "dbt_packages"]
+
+# [Topic 8: Jinja] Project-wide variable, read in models with var('order_statuses')
+vars:
+  order_statuses: ["completed", "returned", "pending"]
+
+# [Topic 11: Materializations] Default per folder. A model can override it with config().
+models:
+  dbt_hatekolome_demo:
+    staging:
+      +materialized: view # cheap, always fresh
+    marts:
+      +materialized: table # rebuilt fully on every run
+
+# [Topic 4: Seeds] Force column types so the CSV is not guessed wrongly
+seeds:
+  dbt_hatekolome_demo:
+    country_codes:
+      +column_types:
+        country_code: varchar(2)
+        country_name: varchar(50)
