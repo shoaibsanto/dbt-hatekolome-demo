@@ -1,0 +1,21 @@
+version: 2
+
+# [Topic 3: Sources] Declare tables dbt did not build. Models read them with source('raw', 'orders'),
+# so lineage shows them and tests can protect the raw data.
+sources:
+  - name: raw
+    description: "Raw tables loaded into Postgres before dbt runs."
+    schema: raw
+    tables:
+      - name: customers
+        columns:
+          - name: customer_id
+            data_tests: [unique, not_null]
+          - name: email
+            data_tests: [not_null]
+      - name: orders
+        columns:
+          - name: order_id
+            data_tests: [unique, not_null]
+          - name: customer_id
+            data_tests: [not_null]
