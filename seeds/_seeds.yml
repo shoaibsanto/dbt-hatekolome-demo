@@ -1,0 +1,11 @@
+version: 2
+
+# [Topic 4: Seeds] Small static lookup data kept in git as CSV. Load with: dbt seed
+seeds:
+  - name: country_codes
+    description: "Lookup of 2-letter country code to country name."
+    columns:
+      - name: country_code
+        data_tests:
+          - unique
+          - not_null
