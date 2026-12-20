@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "One row per customer with order totals and country name."
+    columns:
+      - name: customer_id
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: email
+        data_tests: [not_null]
+      - name: country_name
+        data_tests: [not_null]
+      - name: lifetime_value_usd
+        description: '{{ doc("lifetime_value_usd") }}'   # [Topic 7: Doc blocks]
+        data_tests:
+          - dbt_utils.expression_is_true:               # [Topic 10: Packages]
+              arguments:
+                expression: ">= 0"
+
+  - name: fct_orders
+    description: "One row per order (incremental)."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:                  # [Topic 6: Tests] foreign key check
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: status
+        description: '{{ doc("order_status") }}'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["completed", "returned", "pending"]
+      - name: amount_usd
+        data_tests:
+          - positive_value                  # custom generic test from macros/
